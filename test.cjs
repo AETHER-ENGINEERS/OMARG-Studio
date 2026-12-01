@@ -1,0 +1,4 @@
+const fs = require("node:fs");
+const vm = require("node:vm");
+vm.runInNewContext(fs.readFileSync(__dirname + "/engine.js","utf8") + "\n" + "const a = createTake(\"A\");\nconst b = createTake(\"B\",true);\nfunction check(condition, message) { if (!condition) throw Error(message); }\nfunction same(x,y) { return JSON.stringify(x) === JSON.stringify(y); }\ncheck(same(eventsAt(a,0),eventsAt(a,35)), \"7 and 5 realign\");\ncheck(!same(eventsAt(a,14),eventsAt(b,14)), \"bass restart changes landing\");\nconst pin = pinMoment(a,4.2,\"The pickup\");\na.bass[0] = 0;\ncheck(pin.take.bass[0] === 38 && pin.seconds === 4.2, \"immutable pinned take\");\nconst s = {version:1,takes:[a,b],notes:[pin]};\ncheck(validSession(JSON.parse(JSON.stringify(s))), \"portable session\");\ncheck(!validSession({...s,notes:[{text:\"missing take\"}]}), \"invalid note rejected\");\ncheck(!validSession({...s,version:2}), \"unknown version rejected\");");
+console.log("Six session checks passed");
