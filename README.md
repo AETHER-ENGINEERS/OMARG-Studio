@@ -20,6 +20,8 @@ python desktop/studio.py
 
 On Windows use `py -3.11` in place of `python` if using the Python launcher. On macOS and Linux use `python3` if needed. On Ubuntu with GNOME, install `python3-tk`, `libportaudio2`, and `libsndfile1` through the distribution package manager. A virtual environment keeps these dependencies local to the Studio. The desktop targets Windows 10, macOS, and Linux desktops including GNOME. Hardware audio and OS-specific packaging require validation on those systems.
 
+The opening **Studio** view puts the playlist and channel rack on one desk. Select a region to inspect its track and scene, double-click to open its piano roll, or click a rack step to edit the clip. Note marks come from the project. A gold playhead follows song playback. The mixer has a separate fader strip per instrument.
+
 Play the song, launch a scene in **Play live**, click a clip to edit it in **Piano roll**, or import a recording in **Arrangement**. **Mixer** controls per-track gain, pan, mute, and solo. **Pin moment** keeps the cue and mix while the comment dialog is open. **Listening notes** replays a pin with lead-in. **Export WAV** writes 24-bit stereo through the same desktop renderer used for playback. **Save as** writes a portable project with embedded audio. Run `python desktop/test_desktop.py` to check timing, rendering, and GUI construction (on headless Linux use `xvfb-run -a`).
 
 For AI generation, set `OMARG_MUSIC_URL` and optionally `OMARG_MUSIC_KEY` in the desktop process environment. Open **Generate**, enter a worker model, style direction, lyrics, and duration. Keep the app open while the worker renders. On completion the take appears in Arrangement. No Node host is required for desktop generation.

@@ -58,10 +58,18 @@ class DesktopTests(unittest.TestCase):
         root.withdraw()
         try:
             ui=Studio(root)
-            for view in ("Clip launcher","Piano roll","Arrangement","Mixer","Generate","Listening notes"):
+            for view in ("Studio","Clip launcher","Piano roll","Arrangement","Mixer","Generate","Listening notes"):
                 ui.show(view)
                 root.update_idletasks()
-                self.assertGreater(len(ui.panel.winfo_children()),1)
+                self.assertGreaterEqual(len(ui.panel.winfo_children()),1)
+            ui.show("Studio")
+            desk=ui.overview
+            desk.move(1)
+            self.assertEqual(ui.scene, ui.p["song"][1])
+            from types import SimpleNamespace
+            count=len(ui.p["tracks"][0]["clips"][ui.scene]["notes"])
+            desk.step_click(SimpleNamespace(x=desk.step_left+.5*desk.sw,y=10))
+            self.assertLess(len(ui.p["tracks"][0]["clips"][ui.scene]["notes"]),count)
         finally:
             root.destroy()
 

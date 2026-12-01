@@ -3,6 +3,7 @@ import base64
 import copy
 import io
 import json
+import math
 import os
 from pathlib import Path
 import queue
@@ -18,10 +19,11 @@ import uuid
 
 import sounddevice as sd
 import soundfile as sf
+from console import Overview, BASE, SURFACE, MUTED, INK, label
 from audio import Renderer, RATE, BLOCK, decode_assets, history_for
 
 ROOT = Path(__file__).resolve().parent
-BG, PANEL, FG, DIM = "#101c18", "#1d3028", "#f3edde", "#b5c9b7"
+BG, PANEL, FG, DIM = BASE, SURFACE, "#f3edde", MUTED
 PURPLE, GOLD, GREEN = "#54335f", "#e6c77e", "#35624b"
 COLORS = ["#e6c77e", "#92c59e", "#c29ed8", "#99bdcf"]
 
@@ -115,47 +117,64 @@ class Studio:
         self.song = True
         self.play_mix = None
         self.generation_busy = False
-        self.view = "Clip launcher"
+        self.view = "Studio"
+        self.overview = None
         self.status = tk.StringVar(value="Ready")
         self.clock = tk.StringVar(value="001 · 01")
         self.bpm = tk.StringVar(value=str(self.p["bpm"]))
         root.title("OMARG Studio")
-        root.geometry("1080x700")
+        root.geometry("1180x740")
         root.minsize(760, 500)
         root.configure(bg=BG)
         style = ttk.Style()
         style.theme_use("clam")
         style.configure(".", background=BG, foreground=FG, fieldbackground=PANEL, bordercolor=PANEL)
-        style.configure("TButton", background=PANEL, padding=(9,6))
+        style.configure("TButton", background="#353b3d", foreground=FG, padding=(7,4), borderwidth=0, relief="flat", font=("Segoe UI", 9))
         style.map("TButton", background=[("active",GREEN)])
         style.configure("Gold.TButton", background=GOLD, foreground=BG)
         style.map("Gold.TButton", background=[("active","#f6dfab")])
         style.configure("Title.TLabel", font=("TkDefaultFont",21,"bold"))
         style.configure("Heading.TLabel", font=("TkDefaultFont",14,"bold"))
         style.configure("TEntry", foreground=FG, fieldbackground=PANEL)
-        top = ttk.Frame(root,padding=14)
+        top=tk.Frame(root,bg="#26202b",height=48)
         top.pack(fill="x")
-        ttk.Label(top,text="OMARG Studio",style="Title.TLabel").pack(side="left")
+        brand=tk.Canvas(top,width=42,height=40,bg="#26202b",highlightthickness=0)
+        brand.pack(side="left",padx=(11,2))
+        for i in range(4):
+            points=[]
+            for x in range(3,39):
+                points.extend((x,20+math.sin(x/6+i*.42)*(5+i)))
+            brand.create_line(*points,fill=GOLD if i%2 else COLORS[2],smooth=True)
+        label(top,"OMARG",bg="#26202b",font=("Georgia",18,"bold")).pack(side="left")
+        label(top,"Studio",fg=GOLD,bg="#26202b",font=("Georgia",15,"italic")).pack(side="left",padx=5)
         for name, action in [("Export WAV",self.export),("Save as",lambda:self.save(True)),("Save",self.save),("Open",self.open)]:
-            self.btn(top,name,action).pack(side="right",padx=2)
-        transport = ttk.Frame(root,padding=(14,4))
+            self.btn(top,name,action).pack(side="right",padx=3,pady=7)
+        transport=tk.Frame(root,bg="#1c2522",padx=12,pady=7)
         transport.pack(fill="x")
-        for name, action in [("Play song",lambda:self.play(True)),("Play live",lambda:self.play(False)),("Stop",self.player.stop),("Pin moment",self.pin)]:
-            self.btn(transport,name,action,name=="Play song").pack(side="left",padx=3)
-        ttk.Label(transport,text="BPM").pack(side="left",padx=(16,4))
-        tempo=ttk.Entry(transport,textvariable=self.bpm,width=5)
+        self.project_name=label(transport,self.p["title"],bg="#1c2522",font=("Segoe UI",12,"bold"))
+        self.project_name.pack(side="left",padx=(0,14))
+        for name,action in [("▶  Song",lambda:self.play(True)),("▶  Live",lambda:self.play(False)),("■",self.player.stop)]:
+            self.btn(transport,name,action,name=="▶  Song").pack(side="left",padx=2)
+        label(transport,"TEMPO",fg=DIM,bg="#1c2522",font=("Segoe UI",8)).pack(side="left",padx=(12,3))
+        tempo=ttk.Entry(transport,textvariable=self.bpm,width=4)
         tempo.pack(side="left")
         tempo.bind("<Return>",lambda _:self.set_bpm())
-        ttk.Label(transport,textvariable=self.clock,foreground=GOLD).pack(side="right")
-        body = ttk.Frame(root,padding=12)
-        body.pack(fill="both",expand=True)
-        self.nav = ttk.Frame(body)
-        self.nav.pack(side="left",fill="y",padx=(0,14))
-        for v in ["Clip launcher","Piano roll","Arrangement","Mixer","Generate","Listening notes"]:
-            self.btn(self.nav,v,lambda v=v:self.show(v)).pack(fill="x",pady=2)
-        self.panel = ttk.Frame(body)
+        self.btn(transport,"Pin moment",self.pin).pack(side="right",padx=3)
+        tk.Label(transport,textvariable=self.clock,font=("Consolas",15,"bold"),fg=GOLD,bg="#101716",padx=12).pack(side="right",padx=8)
+        body=tk.Frame(root,bg=BASE)
+        body.pack(fill="both",expand=True,padx=8,pady=(8,0))
+        self.nav=tk.Frame(body,bg="#202b25",padx=5,pady=6)
+        self.nav.pack(side="left",fill="y",padx=(0,8))
+        label(self.nav,"WORKSPACE",fg="#cbbd9a",bg="#202b25",font=("Segoe UI",8,"bold")).pack(anchor="w",padx=7,pady=(3,6))
+        self.links={}
+        for v in ["Studio","Clip launcher","Piano roll","Arrangement","Mixer","Generate","Listening notes"]:
+            link=tk.Button(self.nav,text=v,command=lambda v=v:self.show(v),anchor="w",width=14,relief="flat",bd=0,
+                           padx=8,pady=5,highlightthickness=0,font=("Segoe UI",10),activebackground=GREEN,activeforeground=FG)
+            link.pack(fill="x",pady=1)
+            self.links[v]=link
+        self.panel=ttk.Frame(body)
         self.panel.pack(side="left",expand=True,fill="both")
-        ttk.Label(root,textvariable=self.status,padding=9,foreground=DIM).pack(fill="x")
+        ttk.Label(root,textvariable=self.status,padding=(10,4),foreground=DIM).pack(fill="x")
         root.protocol("WM_DELETE_WINDOW",self.close)
         for modifier in ["Control","Command"] if root.tk.call("tk","windowingsystem")=="aqua" else ["Control"]:
             root.bind("<"+modifier+"-s>",lambda _:self.save())
@@ -242,8 +261,15 @@ class Studio:
 
     def show(self,v):
         self.view=v
+        self.overview=None
+        self.project_name.configure(text=self.p["title"])
+        for key,link in self.links.items():
+            link.configure(bg="#53425b" if key==v else "#202b25",fg=GOLD if key==v else FG)
         for child in self.panel.winfo_children():
             child.destroy()
+        if v=="Studio":
+            self.overview=Overview(self)
+            return
         ttk.Label(self.panel,text=v,style="Heading.TLabel").pack(anchor="w",pady=(4,12))
         {"Clip launcher":self.clips,"Piano roll":self.roll,"Arrangement":self.arrangement,
          "Mixer":self.mixer,"Generate":self.generate,"Listening notes":self.notes}[v]()
@@ -417,23 +443,34 @@ class Studio:
             self.add_audio(Path(name).read_bytes(),Path(name).name)
 
     def mixer(self):
+        desk=tk.Frame(self.panel,bg=BASE)
+        desk.pack(fill="both",expand=True)
         for i,t in enumerate(self.p["tracks"]):
-            row=ttk.Frame(self.panel,padding=6)
-            row.pack(fill="x")
-            ttk.Label(row,text=t["name"],foreground=COLORS[i],width=15).pack(side="left")
-            for k,lo,hi in [("gain",0,1),("pan",-1,1)]:
-                ttk.Label(row,text=k.title()).pack(side="left")
-                def slide(v,k=k,t=t):
-                    t[k]=float(v)
+            desk.columnconfigure(i,weight=1,uniform="strip")
+            strip=tk.Frame(desk,bg=SURFACE,padx=7,pady=8)
+            strip.grid(row=0,column=i,sticky="nsew",padx=3)
+            tk.Frame(strip,bg=INK[i],height=3).pack(fill="x")
+            label(strip,t["name"],font=("Segoe UI",11,"bold")).pack(pady=8)
+            for key,low,high,orient in [("pan",-1,1,"horizontal"),("gain",1,0,"vertical")]:
+                label(strip,"Pan" if key=="pan" else "Gain",fg=DIM).pack()
+                var=tk.DoubleVar(value=t[key])
+                def change(v,k=key,track=t):
+                    track[k]=float(v)
                     self.change()
-                knob=ttk.Scale(row,from_=lo,to=hi,value=t[k],command=slide,length=90)
-                knob.pack(side="left",expand=True,fill="x",padx=4)
-            for k in ["mute","solo"]:
-                def switch(k=k,t=t):
-                    t[k]=not t[k]
+                f=tk.Scale(strip,variable=var,from_=low,to=high,resolution=.01,orient=orient,
+                           length=78 if key=="pan" else 160,command=change,fg=FG,bg=SURFACE,
+                           troughcolor="#111815",highlightthickness=0,bd=0,activebackground=INK[i])
+                f.var=var
+                f.pack()
+            row=tk.Frame(strip,bg=SURFACE)
+            row.pack(pady=7)
+            for key in ["mute","solo"]:
+                def switch(k=key,track=t):
+                    track[k]=not track[k]
                     self.change()
                     self.show("Mixer")
-                self.btn(row,k.title(),switch,t[k]).pack(side="left",padx=2)
+                tk.Button(row,text=key.title(),bg=GOLD if t[key] else PANEL,fg=BG if t[key] else FG,
+                          command=switch,relief="flat",bd=0,padx=5,pady=3).pack(side="left",padx=1)
 
     def pin(self):
         running=self.player.running()
@@ -547,6 +584,8 @@ class Studio:
                 r=self.player.renderer
                 tick=int(self.player.frame/r.step)
                 self.clock.set(f'{tick//r.project["bar"]+1:03} · {tick%r.project["bar"]+1:02}')
+            if self.overview:
+                self.overview.cursor()
             self.root.after(80,self.update)
 
 
