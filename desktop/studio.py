@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import queue
 import tempfile
+import sys
 import threading
 import time
 import tkinter as tk
@@ -581,5 +582,14 @@ def worker_take(base,params,messages,original):
 
 if __name__=="__main__":
     root=tk.Tk()
-    Studio(root)
-    root.mainloop()
+    ui = Studio(root)
+    if len(sys.argv)==3 and sys.argv[1]=="--smoke-test":
+        ui.show("Piano roll")
+        root.update()
+        r = Renderer(ui.session, ui.buffers)
+        if not r.render(4096).any():
+            raise RuntimeError("Silent demo")
+        Path(sys.argv[2]).write_text("ready")
+        root.destroy()
+    else:
+        root.mainloop()

@@ -9,7 +9,9 @@ OMARG Studio is a local-first digital audio workstation where people and AI writ
 
 ## Desktop workstation
 
-Launch the desktop client with Python 3.11, Tk, and the dependencies below. It opens its own OS window and plays through the system audio device. It can send jobs directly to a configured music worker. Browser and desktop clients read and write the same version 2 project JSON, including audio, clip patterns, and pinned mixes. Each client currently has its own synthesizer, so their timbres can differ.
+The **Desktop validation** GitHub Actions run produces desktop application bundles. Select an artifact for your OS and architecture, extract it, then open the OMARG Studio application inside. These are development builds. The Linux version uses the system PortAudio library.
+
+To run from source, launch the desktop client with Python 3.11, Tk, and the dependencies below. It opens its own OS window and plays through the system audio device. It can send jobs directly to a configured music worker. Browser and desktop clients read and write the same version 2 project JSON, including audio, clip patterns, and pinned mixes. Each client currently has its own synthesizer, so their timbres can differ.
 
 ```sh
 python -m pip install -r desktop/requirements.txt
