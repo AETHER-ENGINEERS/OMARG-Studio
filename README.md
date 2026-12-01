@@ -7,6 +7,14 @@ OneMoment Music Arrangement, Reflection &amp; Generation Studio - A local-first 
 
 OMARG Studio is a local-first digital audio workstation where people and AI write, play, arrange, and listen to music together. Open a project on a laptop, sketch a rhythm on a phone, or bring another machine on your home network into the session to render an instrument or generate a take.
 
+## Play the first session
+
+Download and extract this branch, then open `index.html` in a modern browser. Press **Play** to start audio. The demo runs locally with the bundled scripts and stylesheet.
+
+Take A carries its five-step bass cycle through the drop. Take B restarts it there. Both start with the drop at bar three. Press **Play both from here** near that transition to hear one bar of each take from the same cue. Use **Comment here** to capture a time and a snapshot while playback continues. Select a saved note to hear that version with lead-in.
+
+The browser keeps edits and notes locally when storage is available. **Export session** saves a portable JSON copy for another device. Audio generation workers, arrangement timelines, and shared editing are part of the founding vision below.
+
 ## A first session
 
 Give the drums seven eighth notes and the bass five. Press Play. The bass lands somewhere different against the drums on each pass until they meet again on the thirty-fifth eighth note. Queue the next scene. Let the drummer hit the downbeat and the bassist finish the phrase.
