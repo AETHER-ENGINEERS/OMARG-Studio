@@ -7,13 +7,21 @@ OneMoment Music Arrangement, Reflection &amp; Generation Studio - A local-first 
 
 OMARG Studio is a local-first digital audio workstation where people and AI write, play, arrange, and listen to music together. Open a project on a laptop, sketch a rhythm on a phone, or bring another machine on your home network into the session to render an instrument or generate a take.
 
-## Play the first session
+## Open the workstation
 
-Download and extract this branch, then open `index.html` in a modern browser. Press **Play** to start audio. The demo runs locally with the bundled scripts and stylesheet.
+Extract the repository and open `index.html`. The built-in instruments, sequencer, mixer, audio import, comments, and stereo WAV export run in the browser. The original two-lane demo and its saved sessions open in `forest.html`.
 
-Take A carries its five-step bass cycle through the drop. Take B restarts it there. Both start with the drop at bar three. Press **Play both from here** near that transition to hear one bar of each take from the same cue. Use **Comment here** to capture a time and a snapshot while playback continues. Select a saved note to hear that version with lead-in.
+- **Live loops.** Launch a row to queue four clips together at the next bar. Tap an individual cell to queue or silence that lane. The starter kit repeats after 14 sixteenths and the bass after 10.
+- **Channel rack and piano roll.** Edit one scene at a time. Click a channel name to open its piano roll. Draw notes or switch to inspecting notes to change an existing note’s position, length, and velocity.
+- **Arrangement.** Sequence scenes in bars, import recordings or stems, and place audio lanes by sixteenth-note position. Adjust source offset, duration, and gain. Song playback and WAV export use the arrangement.
+- **Generate.** Supply a model, musical direction, lyrics, duration, and optional seed. The configured worker returns a job ID. Completed audio goes into Arrangement with its generation settings. Additional generated takes start muted when another generated take is active. Audition two takes from the same source-relative cue before choosing which to mix.
+- **Listening.** Pin a comment during playback and recall the captured mix. Project files contain imported audio, generation settings, and comments. Browser storage also saves the current project when available.
 
-The browser keeps edits and notes locally when storage is available. **Export session** saves a portable JSON copy for another device. Audio generation workers, arrangement timelines, and shared editing are part of the founding vision below.
+### Connect a household music worker
+
+Use Node.js 20+ and an existing worker that implements SEASIDE’s asynchronous music bridge. Start the worker separately. In a shell with `OMARG_MUSIC_URL` set to the worker’s base URL (for example `http://192.168.1.20:11235`), run `node serve.cjs` and open `http://localhost:8787`. In PowerShell use `$env:OMARG_MUSIC_URL = 'http://192.168.1.20:11235'`. Set `OMARG_MUSIC_KEY` in the same shell if the worker requires a bearer key. The Studio host binds to loopback and proxies generation, job status, model listing, and audio retrieval. The key stays on the host. **List worker models** shows the IDs available on that worker. Reopen Generate and check an unfinished job to resume polling.
+
+This build includes four synthesized tracks, four scenes, a sixteenth-note editing grid, and imported audio lanes. Source separation, model training, tempo maps, and provider-specific song extension or inpainting are later work. The app does not bundle a generation model. Run `node test.cjs` and `node test-workstation.cjs` for model checks.
 
 ## A first session
 
