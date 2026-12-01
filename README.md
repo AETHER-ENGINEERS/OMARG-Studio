@@ -7,7 +7,22 @@ OneMoment Music Arrangement, Reflection &amp; Generation Studio - A local-first 
 
 OMARG Studio is a local-first digital audio workstation where people and AI write, play, arrange, and listen to music together. Open a project on a laptop, sketch a rhythm on a phone, or bring another machine on your home network into the session to render an instrument or generate a take.
 
-## Open the workstation
+## Desktop workstation
+
+Launch the desktop client with Python 3.11, Tk, and the dependencies below. It opens its own OS window and plays through the system audio device. It can send jobs directly to a configured music worker. Browser and desktop clients read and write the same version 2 project JSON, including audio, clip patterns, and pinned mixes. Each client currently has its own synthesizer, so their timbres can differ.
+
+```sh
+python -m pip install -r desktop/requirements.txt
+python desktop/studio.py
+```
+
+On Windows use `py -3.11` in place of `python` if using the Python launcher. On macOS and Linux use `python3` if needed. On Ubuntu with GNOME, install `python3-tk`, `libportaudio2`, and `libsndfile1` through the distribution package manager. A virtual environment keeps these dependencies local to the Studio. The desktop targets Windows 10, macOS, and Linux desktops including GNOME. Hardware audio and OS-specific packaging require validation on those systems.
+
+Play the song, launch a scene in **Play live**, click a clip to edit it in **Piano roll**, or import a recording in **Arrangement**. **Mixer** controls per-track gain, pan, mute, and solo. **Pin moment** keeps the cue and mix while the comment dialog is open. **Listening notes** replays a pin with lead-in. **Export WAV** writes 24-bit stereo through the same desktop renderer used for playback. **Save as** writes a portable project with embedded audio. Run `python desktop/test_desktop.py` to check timing, rendering, and GUI construction (on headless Linux use `xvfb-run -a`).
+
+For AI generation, set `OMARG_MUSIC_URL` and optionally `OMARG_MUSIC_KEY` in the desktop process environment. Open **Generate**, enter a worker model, style direction, lyrics, and duration. Keep the app open while the worker renders. On completion the take appears in Arrangement. No Node host is required for desktop generation.
+
+## Optional browser workstation
 
 Extract the repository and open `index.html`. The built-in instruments, sequencer, mixer, audio import, comments, and stereo WAV export run in the browser. The original two-lane demo and its saved sessions open in `forest.html`.
 
